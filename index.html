@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VORTE — Ropa urbana premium. Colecciones exclusivas.">
+<title>VORTE — Collection 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="loader">
+  <div class="lword"><span>V</span><span>O</span><span>R</span><span>T</span><span>E</span></div>
+  <div class="lbar"></div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- SEARCH -->
+<div class="search-veil" id="searchVeil" onclick="closeSearch(event)">
+  <div class="search-inner">
+    <div class="slabel">Buscar productos</div>
+    <input class="sfield" id="searchField" placeholder="Escribí para buscar..." oninput="doSearch(this.value)" autocomplete="off">
+    <div class="shits" id="searchHits"></div>
+  </div>
+  <span class="sclose" onclick="closeSearch2()">Cerrar</span>
+</div>
+
+<!-- CART -->
+<div class="cart-veil" id="cartVeil" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3>Carrito &mdash; <span id="cartCnt">0</span></h3>
+    <button class="drawer-close" onclick="toggleCart()">Cerrar</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot" style="display:none">
+    <div class="drawer-rows">
+      <div class="drawer-row"><span>Subtotal</span><span id="dSubtotal">$0</span></div>
+      <div class="drawer-row"><span>Envío</span><span style="color:#4ade80">Gratis</span></div>
+    </div>
+    <div class="drawer-total"><span>Total</span><span id="dTotal">$0</span></div>
+    <button class="btn btn-w btn-lg" style="width:100%;justify-content:center;margin-top:14px" onclick="goCheckout()">Finalizar compra</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-logo" onclick="sp('home')">VORTE</div>
+  <div class="nav-links">
+    <a onclick="sp('home')">Inicio</a>
+    <a onclick="sp('store')">Tienda</a>
+    <a onclick="fc('mujer')">Mujer</a>
+    <a onclick="fc('hombre')">Hombre</a>
+    <a onclick="fc('accesorios')">Accesorios</a>
+    <a onclick="sp('about')">Nosotros</a>
+  </div>
+  <div class="nav-icons">
+    <div class="nav-theme" id="themeBtn" onclick="toggleTheme()"></div>
+    <div class="nav-ico" onclick="document.getElementById('searchVeil').classList.add('open');setTimeout(()=>document.getElementById('searchField').focus(),80)" title="Buscar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <div class="nav-ico" onclick="sp('wishlist')" title="Favoritos">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span class="pip" id="wPip" style="display:none">0</span>
+    </div>
+    <div class="nav-ico" onclick="authOrGo('profile')" title="Perfil">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div class="nav-ico" onclick="toggleCart()" title="Carrito">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="pip" id="cPip" style="display:none">0</span>
+    </div>
+    <div class="burger" id="burgerBtn" onclick="toggleMob()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a onclick="sp('home');closeMob()">Inicio</a>
+  <a onclick="sp('store');closeMob()">Tienda</a>
+  <a onclick="fc('mujer');closeMob()">Mujer</a>
+  <a onclick="fc('hombre');closeMob()">Hombre</a>
+  <a onclick="fc('accesorios');closeMob()">Accesorios</a>
+  <a onclick="sp('about');closeMob()">Nosotros</a>
+  <a onclick="sp('contact');closeMob()">Contacto</a>
+</div>
+
+<!-- ═ HOME ═ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&q=90" alt="VORTE 2025"></div>
+    <div class="hero-content">
+      <div class="hero-tag"><span>Colección 2025 — Disponible Ahora</span></div>
+      <h1 class="hero-h1">VESTÍ<br><em>TU HISTORIA</em></h1>
+      <div class="hero-foot">
+        <p class="hero-desc">Ropa urbana de alta calidad para quienes no siguen tendencias — las crean.</p>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-w btn-lg" onclick="sp('store')">Ver Colección</button>
+          <button class="btn btn-o btn-lg" onclick="sp('about')">Nuestra Historia</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker"><div class="t-track" id="tTrack"><div class="t-item">Nueva Colección 2025</div><div class="t-item">Envío Gratis +$50.000</div><div class="t-item">Calidad Premium</div><div class="t-item">Diseño Exclusivo</div><div class="t-item">Hasta 40% Off</div><div class="t-item">Nueva Colección 2025</div><div class="t-item">Envío Gratis +$50.000</div><div class="t-item">Calidad Premium</div><div class="t-item">Diseño Exclusivo</div><div class="t-item">Hasta 40% Off</div></div></div>
+
+  <div class="promo-grid reveal" style="margin:2px 0">
+    <div class="promo-card tall" onclick="fc('mujer')">
+      <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=900&q=90" alt="Mujer">
+      <div class="promo-card-body"><div class="promo-tag">Colección Mujer</div><div class="promo-title">Primavera<br>Verano 2025</div><span class="promo-cta">Explorar</span></div>
+    </div>
+    <div class="promo-stack">
+      <div class="promo-card short" onclick="fc('hombre')">
+        <img src="https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?w=700&q=90" alt="Hombre">
+        <div class="promo-card-body"><div class="promo-tag">Colección Hombre</div><div class="promo-title">Urban<br>Essentials</div><span class="promo-cta">Explorar</span></div>
+      </div>
+      <div class="promo-card short" onclick="sp('store')">
+        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=700&q=90" alt="Sale">
+        <div class="promo-card-body"><div class="promo-tag">Oferta Especial</div><div class="promo-title">Hasta<br>40% OFF</div><span class="promo-cta">Ver ofertas</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="sec-head reveal"><div><div class="sec-kicker">Navegar por</div><div class="sec-title">Categorías</div></div></div>
+    <div class="cats-grid reveal" id="catsGrid"></div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="sec-head reveal"><div><div class="sec-kicker">Lo más querido</div><div class="sec-title">Destacados</div></div><a class="sec-link" onclick="sp('store')">Ver todo</a></div>
+    <div class="prod-grid" id="featGrid"></div>
+  </section>
+
+  <div class="fullbanner reveal" onclick="sp('store')" style="margin:2px 0">
+    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=90" alt="Sale">
+    <div class="fullbanner-body"><div><div class="fb-kicker">Tiempo Limitado</div><div class="fb-title">SALE<br><strong>−40%</strong></div><button class="btn btn-w btn-lg" onclick="event.stopPropagation();sp('store')">Aprovechar oferta</button></div></div>
+  </div>
+
+  <section class="sec">
+    <div class="sec-head reveal"><div><div class="sec-kicker">Recién llegados</div><div class="sec-title"><em>Nuevos</em> Ingresos</div></div><a class="sec-link" onclick="sp('store')">Ver todo</a></div>
+    <div class="prod-grid" id="newGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><div class="f-logo">VORTE</div><p class="f-desc">Ropa urbana premium para quienes viven la moda sin compromisos. Calidad, estilo y autenticidad en cada prenda.</p>
+        <div class="socials">
+          <div class="soc"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+          <div class="soc"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-1.95C18.88 4 12 4 12 4s-6.88 0-8.6.47A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.94 1.95C5.12 20 12 20 12 20s6.88 0 8.6-.47a2.78 2.78 0 0 0 1.94-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg></div>
+          <div class="soc"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></div>
+          <div class="soc"><svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></div>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Tienda</h4><a onclick="fc('mujer')">Mujer</a><a onclick="fc('hombre')">Hombre</a><a onclick="fc('accesorios')">Accesorios</a><a onclick="fc('calzado')">Calzado</a><a onclick="sp('store')">Ofertas</a></div>
+      <div class="footer-col"><h4>Ayuda</h4><a onclick="sp('faq')">Preguntas Frecuentes</a><a onclick="sp('contact')">Contacto</a><a>Devoluciones</a><a>Guía de Talles</a><a>Tracking</a></div>
+      <div class="footer-col"><h4>Newsletter</h4><p style="font-size:11px;color:var(--txt3);line-height:1.8;margin-bottom:12px;font-weight:300">Suscribite y recibí 10% de descuento.</p>
+        <div class="nl-row"><input type="email" placeholder="tu@email.com" id="nlEmail"><button onclick="doNL()">OK</button></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2025 VORTE. Todos los derechos reservados.</p><div class="pay-badges"><div class="pay-b">VISA</div><div class="pay-b">MC</div><div class="pay-b">AMEX</div><div class="pay-b">MP</div></div></div>
+  </footer>
+</div>
+
+<!-- ═ STORE ═ -->
+<div class="page" id="page-store">
+  <div style="padding:88px 80px 0"><div class="sec-kicker" id="storeKicker">Todos los productos</div><div style="font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,60px);font-weight:300;color:var(--txt)" id="storeH">Tienda</div></div>
+  <div class="store-wrap" style="margin-top:36px">
+    <div class="filters">
+      <div class="filters-head"><h3>Filtros</h3><span class="f-clear" onclick="clearF()">Limpiar</span></div>
+      <div class="fgroup"><div class="fgroup-label">Categoría</div><div id="fCats"></div></div>
+      <div class="fgroup"><div class="fgroup-label">Talle</div><div class="fszs" id="fSizes"></div></div>
+      <div class="fgroup"><div class="fgroup-label">Precio máximo</div><div class="fprice"><input type="range" min="0" max="200000" value="200000" step="5000" id="fPrice" oninput="updatePF(this.value)"><div class="fprice-labels"><span>$0</span><span id="fPriceVal">$200.000</span></div></div></div>
+      <div class="fgroup"><div class="fgroup-label">Marca</div><div id="fBrands"></div></div>
+    </div>
+    <div class="store-main">
+      <div class="store-bar"><span class="store-count" id="storeCount">0 productos</span><select class="store-sort" id="storeSort" onchange="renderStore()"><option value="feat">Destacados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="new">Más nuevos</option><option value="rate">Mejor calificados</option></select></div>
+      <div class="prod-grid" id="storeGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═ WISHLIST ═ -->
+<div class="page" id="page-wishlist">
+  <div class="page-hero"><div class="breadcrumb"><a onclick="sp('home')">Inicio</a> / Favoritos</div><div class="page-hero-title">Mis <em>Favoritos</em></div></div>
+  <div class="sec" id="wishContent"></div>
+</div>
+
+<!-- ═ CHECKOUT ═ -->
+<div class="page" id="page-checkout">
+  <div class="chk-wrap">
+    <div>
+      <div class="chk-title">Checkout</div>
+      <div class="steps"><div class="step-item on" id="chkS1"><div class="step-dot">1</div></div><div class="step-line"></div><div class="step-item" id="chkS2"><div class="step-dot">2</div></div><div class="step-line"></div><div class="step-item" id="chkS3"><div class="step-dot">3</div></div></div>
+      <div id="chkP1">
+        <div class="chk-block"><h3>Información de Contacto</h3><div class="fg-row"><div class="fg"><label>Nombre</label><input type="text" id="chkFN" placeholder="Tu nombre"></div><div class="fg"><label>Apellido</label><input type="text" id="chkLN" placeholder="Tu apellido"></div></div><div class="fg"><label>Email</label><input type="email" id="chkEM" placeholder="tu@email.com"></div><div class="fg"><label>Teléfono</label><input type="tel" id="chkTEL" placeholder="+54 9 11 1234-5678"></div></div>
+        <div class="chk-block"><h3>Dirección de Envío</h3><div class="fg"><label>Calle y número</label><input type="text" id="chkADDR" placeholder="Av. Corrientes 1234"></div><div class="fg-row" style="grid-template-columns:1fr 1fr 1fr"><div class="fg"><label>Ciudad</label><input type="text" id="chkCITY"></div><div class="fg"><label>Provincia</label><input type="text" id="chkPROV"></div><div class="fg"><label>C.P.</label><input type="text" id="chkZIP"></div></div></div>
+        <div class="chk-foot"><button class="btn btn-w btn-lg" onclick="nxtChk()" style="flex:2;justify-content:center">Continuar</button></div>
+      </div>
+      <div id="chkP2" style="display:none">
+        <div class="chk-block"><h3>Método de Envío</h3><div id="shipMethods"></div></div>
+        <div class="chk-foot"><button class="btn btn-o" onclick="prvChk()" style="flex:1;justify-content:center">Volver</button><button class="btn btn-w btn-lg" onclick="nxtChk()" style="flex:2;justify-content:center">Continuar</button></div>
+      </div>
+    <div id="chkP3" style="display:none">
+        <div class="chk-block" id="payStepContent"></div>
+        <div class="chk-foot">
+          <button class="btn btn-o" onclick="prvChk()" style="flex:1;justify-content:center">Volver</button>
+          <button class="btn btn-w btn-lg" onclick="placeOrder()" style="flex:2;justify-content:center">Confirmar Pedido</button>
+        </div>
+      </div>
+      <div id="chkOK" style="display:none"><div class="success-box"><div class="s-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="s-title">Pedido Confirmado</div><p class="s-sub">Tu pedido <strong id="ordNum" style="color:var(--txt2)"></strong> fue recibido.<br>Recibirás un email de confirmación pronto.</p><button class="btn btn-w btn-lg" onclick="sp('orders')">Ver mis Pedidos</button></div></div>
+    </div>
+    <div>
+      <div class="order-card-summary"><div class="ocs-title">Resumen</div><div id="ocItems"></div><div class="coupon-row"><input type="text" placeholder="Código de descuento" id="couponIn"><button class="btn btn-o btn-sm" onclick="applyCoupon()">Aplicar</button></div><div class="ocs-div"></div><div class="ocs-row"><span>Subtotal</span><span id="ocSub">$0</span></div><div class="ocs-row"><span>Envío</span><span style="color:#4ade80" id="ocShip">Gratis</span></div><div class="ocs-row" id="ocDiscRow" style="display:none;color:#4ade80"><span>Descuento</span><span id="ocDisc"></span></div><div class="ocs-total"><span>Total</span><span id="ocTotal">$0</span></div><div style="margin-top:16px;text-align:center;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--txt3)">Pago 100% seguro</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═ PROFILE ═ -->
+<div class="page" id="page-profile">
+  <div class="profile-wrap">
+    <div class="profile-side">
+      <div class="profile-card"><div class="p-avatar" id="pAva">VU</div><div class="p-name" id="pName">Usuario</div><div class="p-email" id="pMail">—</div></div>
+      <div class="profile-nav on" onclick="showPS('orders')"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>Mis Pedidos</div>
+      <div class="profile-nav" onclick="showPS('data')"><span class="icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Mis Datos</div>
+      <div class="profile-nav" onclick="showPS('security')"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Seguridad</div>
+      <div class="profile-nav" onclick="sp('wishlist')"><span class="icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>Favoritos</div>
+      <div class="profile-nav" style="color:#f87171;margin-top:10px" onclick="doLogout()"><span class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Cerrar Sesión</div>
+    </div>
+    <div>
+      <div class="psec on" id="psec-orders"><div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--txt);margin-bottom:24px">Mis Pedidos</div><div id="pOrders"></div></div>
+      <div class="psec" id="psec-data"><div class="p-block"><h3>Información Personal</h3><div class="fg-row"><div class="fg"><label>Nombre</label><input type="text" id="pFN"></div><div class="fg"><label>Apellido</label><input type="text" id="pLN"></div></div><div class="fg"><label>Email</label><input type="email" id="pEM"></div><div class="fg"><label>Teléfono</label><input type="tel" id="pTEL"></div><button class="btn btn-w" onclick="saveProfile()" style="margin-top:6px">Guardar Cambios</button></div></div>
+      <div class="psec" id="psec-security"><div class="p-block"><h3>Cambiar Contraseña</h3><div class="fg"><label>Contraseña Actual</label><input type="password" id="pCP" placeholder="••••••••"></div><div class="fg"><label>Nueva Contraseña</label><input type="password" id="pNP" placeholder="••••••••"></div><div class="fg"><label>Confirmar Nueva</label><input type="password" id="pCNP" placeholder="••••••••"></div><button class="btn btn-w" onclick="changePass()" style="margin-top:6px">Cambiar Contraseña</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═ ORDERS ═ -->
+<div class="page" id="page-orders">
+  <div class="page-hero"><div class="breadcrumb"><a onclick="sp('home')">Inicio</a> / Pedidos</div><div class="page-hero-title">Mis <em>Pedidos</em></div></div>
+  <div class="sec" id="ordersContent"></div>
+</div>
+
+<!-- ═ ABOUT ═ -->
+<div class="page" id="page-about">
+  <div class="page-hero"><div class="breadcrumb"><a onclick="sp('home')">Inicio</a> / Nosotros</div><div class="page-hero-title">Sobre <em>VORTE</em></div></div>
+  <div class="about-content">
+    <div class="about-grid reveal">
+      <div><div class="about-kicker">Nuestra Historia</div><div class="about-h2">Nació del<br><em>Streetwear</em></div><p class="about-p">VORTE nació en 2018 con una misión clara: democratizar la moda urbana premium en Argentina. Creemos que el estilo no tiene fronteras ni presupuestos imposibles.</p><p class="about-p">Cada colección es diseñada con atención obsesiva al detalle, utilizando materiales de primera calidad y procesos de producción responsables.</p><button class="btn btn-w" style="margin-top:20px" onclick="sp('store')">Ver Colección</button></div>
+      <div class="about-img"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=90" alt="Tienda"></div>
+    </div>
+    <div class="about-nums reveal"><div class="anum"><div class="anum-val">7+</div><div class="anum-label">Años de trayectoria</div></div><div class="anum"><div class="anum-val">50K</div><div class="anum-label">Clientes satisfechos</div></div><div class="anum"><div class="anum-val">500+</div><div class="anum-label">Productos únicos</div></div><div class="anum"><div class="anum-val">23</div><div class="anum-label">Provincias con envío</div></div></div>
+  </div>
+</div>
+
+<!-- ═ CONTACT ═ -->
+<div class="page" id="page-contact">
+  <div class="page-hero"><div class="breadcrumb"><a onclick="sp('home')">Inicio</a> / Contacto</div><div class="page-hero-title">Hablemos</div></div>
+  <div class="contact-grid reveal">
+    <div class="contact-info"><h2>¿Cómo podemos ayudarte?</h2><p>Nuestro equipo está disponible para responder todas tus consultas, lunes a viernes de 9hs a 18hs.</p>
+      <div class="cdetail"><div class="cdetail-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div class="cdetail-label">Email</div><div class="cdetail-val">hola@vorte.com.ar</div></div></div>
+      <div class="cdetail"><div class="cdetail-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><div class="cdetail-label">Teléfono</div><div class="cdetail-val">+54 9 11 2345-6789</div></div></div>
+      <div class="cdetail"><div class="cdetail-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="cdetail-label">Dirección</div><div class="cdetail-val">Palermo, Buenos Aires</div></div></div>
+      <div class="cdetail"><div class="cdetail-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="cdetail-label">Horario</div><div class="cdetail-val">Lunes a Viernes, 9–18hs</div></div></div>
+    </div>
+    <div class="contact-form-box"><h3>Enviar Mensaje</h3><div class="fg"><label>Nombre</label><input type="text" id="cName" placeholder="Tu nombre"></div><div class="fg"><label>Email</label><input type="email" id="cEmail" placeholder="tu@email.com"></div><div class="fg"><label>Asunto</label><select id="cSubject"><option>Consulta sobre pedido</option><option>Devolución o cambio</option><option>Consulta de producto</option><option>Problema técnico</option><option>Otro</option></select></div><div class="fg"><label>Mensaje</label><textarea rows="5" id="cMsg" placeholder="Escribí tu mensaje..." style="resize:none"></textarea></div><button class="btn btn-w" style="width:100%;justify-content:center;margin-top:4px" onclick="sendContact()">Enviar Mensaje</button></div>
+  </div>
+</div>
+
+<!-- ═ FAQ ═ -->
+<div class="page" id="page-faq">
+  <div class="page-hero"><div class="breadcrumb"><a onclick="sp('home')">Inicio</a> / FAQ</div><div class="page-hero-title">Preguntas<br><em>Frecuentes</em></div></div>
+  <div class="sec" style="max-width:740px;margin:0 auto"><div id="faqList"></div></div>
+</div>
+
+<!-- ═ ADMIN ═ -->
+<!-- ═ ADMIN ═ -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+
+    <!-- SIDEBAR -->
+    <div class="admin-side">
+      <div class="admin-side-label">Principal</div>
+      <div class="aside-link on" onclick="showAS('dash')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="aside-link" onclick="showAS('products')">
+        <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Productos
+      </div>
+      <div class="aside-link" onclick="showAS('orders')">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Pedidos
+      </div>
+      <div class="aside-link" onclick="showAS('users')">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Usuarios
+      </div>
+      <div class="aside-link" onclick="showAS('coupons')">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        Cupones
+      </div>
+      <div class="aside-link" onclick="showAS('shipping')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Envíos
+      </div>
+      <div class="aside-link" onclick="showAS('stats')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Estadísticas
+      </div>
+
+      <div class="admin-side-label">Config</div>
+      <div class="aside-link" onclick="showAS('content')">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Contenido
+      </div>
+      <div class="aside-link" onclick="sp('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Ver Tienda
+      </div>
+      <div class="aside-link" style="color:#f87171;margin-top:10px" onclick="doLogout()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar Sesión
+      </div>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div class="asec on" id="asec-dash">
+        <div class="admin-page-title">Dashboard</div>
+        <div class="astats" style="grid-template-columns:repeat(3,1fr)" id="aDashStats"></div>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+          <div class="atable-wrap">
+            <div class="atable-head"><h3>Últimos Pedidos</h3></div>
+            <table class="atable">
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Pago</th></tr></thead>
+              <tbody id="aDashOrders"></tbody>
+            </table>
+          </div>
+          <div class="atable-wrap" style="padding:0">
+            <div class="atable-head"><h3>Top Productos</h3></div>
+            <div style="padding:14px 18px" id="aDashTopProds"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTOS -->
+      <div class="asec" id="asec-products">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+          <div class="admin-page-title" style="margin:0">Productos</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="aProdSearch" placeholder="Buscar producto..." oninput="searchProds(this.value)"
+              style="background:var(--bg3);border:1px solid var(--line);color:var(--txt);font-size:12px;padding:9px 14px;border-radius:var(--r4);outline:none;width:200px">
+            <span id="aProdCount" style="font-size:11px;color:var(--txt3)"></span>
+            <button class="btn btn-w btn-sm" onclick="openAddProd()">+ Agregar</button>
+          </div>
+        </div>
+        <div class="atable-wrap">
+          <table class="atable">
+            <thead><tr><th>Img</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Precio Orig.</th><th>Stock</th><th>Tags</th><th>Acciones</th></tr></thead>
+            <tbody id="aProdTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PEDIDOS -->
+      <div class="asec" id="asec-orders">
+        <div class="admin-page-title">Pedidos</div>
+        <div id="aOrdFilters" style="display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap"></div>
+        <div class="atable-wrap">
+          <table class="atable">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Pago</th><th>Envío</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="aOrdsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USUARIOS -->
+      <div class="asec" id="asec-users">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+          <div class="admin-page-title" style="margin:0">Usuarios</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="aUserSearch" placeholder="Buscar usuario..." oninput="searchUsers(this.value)"
+              style="background:var(--bg3);border:1px solid var(--line);color:var(--txt);font-size:12px;padding:9px 14px;border-radius:var(--r4);outline:none;width:200px">
+            <span id="aUserCount" style="font-size:11px;color:var(--txt3)"></span>
+          </div>
+        </div>
+        <div class="atable-wrap">
+          <table class="atable">
+            <thead><tr><th>Avatar</th><th>Nombre</th><th>Email</th><th>Pedidos</th><th>Total Gastado</th><th>Registro</th><th>Rol</th><th>Acciones</th></tr></thead>
+            <tbody id="aUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CUPONES -->
+      <div class="asec" id="asec-coupons">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <div class="admin-page-title" style="margin:0">Cupones de Descuento</div>
+          <button class="btn btn-w btn-sm" onclick="openAddCoupon()">+ Nuevo Cupón</button>
+        </div>
+        <div class="atable-wrap">
+          <table class="atable">
+            <thead><tr><th>Código</th><th>Descuento</th><th>Mín. Compra</th><th>Máx. Usos</th><th>Usados</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="aCouponsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ENVÍOS -->
+      <div class="asec" id="asec-shipping">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <div class="admin-page-title" style="margin:0">Métodos de Envío</div>
+          <button class="btn btn-w btn-sm" onclick="openAddShip()">+ Agregar Envío</button>
+        </div>
+        <div class="atable-wrap">
+          <table class="atable">
+            <thead><tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Acciones</th></tr></thead>
+            <tbody id="aShipsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ESTADÍSTICAS -->
+      <div class="asec" id="asec-stats">
+        <div class="admin-page-title">Estadísticas</div>
+        <div id="aStatsContent"></div>
+      </div>
+
+      <!-- CONTENIDO -->
+      <div class="asec" id="asec-content">
+        <div class="admin-page-title">Contenido del Sitio</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="atable-wrap" style="padding:22px">
+            <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-bottom:16px">Hero Principal</div>
+            <div class="fg"><label>Etiqueta superior</label><input type="text" id="acHeroTag"></div>
+            <div class="fg"><label>Título H1 (admite HTML)</label><input type="text" id="acHeroH1"></div>
+            <div class="fg"><label>Descripción</label><textarea id="acHeroDesc" rows="3" style="resize:none"></textarea></div>
+          </div>
+          <div class="atable-wrap" style="padding:22px">
+            <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-bottom:16px">Banner & Ticker</div>
+            <div class="fg"><label>Ticker (separados por coma)</label><input type="text" id="acTicker"></div>
+            <div class="fg"><label>Banner — Kicker</label><input type="text" id="acBannerK"></div>
+            <div class="fg"><label>Banner — Título (admite HTML)</label><input type="text" id="acBannerT"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;text-align:right">
+          <button class="btn btn-w" onclick="saveAdminContent()">Guardar Contenido</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═ 404 ═ -->
+<div class="page" id="page-404"><div class="e404"><div><div class="e404-num">404</div><div class="e404-msg">Página no encontrada</div><div class="e404-sub">La página que buscás no existe.</div><button class="btn btn-w btn-lg" onclick="sp('home')">Volver al Inicio</button></div></div></div>
+
+<!-- AUTH MODALS -->
+<div class="modal-veil" id="loginModal" onclick="closeModalOuter(event,'loginModal')">
+  <div class="modal-box"><div class="modal-x" onclick="closeModal('loginModal')">✕</div><div class="modal-pad"><div class="auth-kicker">Bienvenido de vuelta</div><div class="auth-title">Ingresar</div><div class="auth-sub">Accedé a tu cuenta VORTE</div><div class="fg"><label>Email</label><input type="email" id="lEM" placeholder="tu@email.com"><div class="ferr" id="lEMerr">Email inválido</div></div><div class="fg"><label>Contraseña</label><input type="password" id="lPW" placeholder="••••••••"><div class="ferr" id="lPWerr">Email o contraseña incorrectos</div></div><a class="forgot" onclick="swModal('loginModal','forgotModal')">¿Olvidaste tu contraseña?</a><button class="btn btn-w" style="width:100%;justify-content:center;padding:15px" onclick="doLogin()">Ingresar</button><div class="auth-swap">¿No tenés cuenta? <a onclick="swModal('loginModal','registerModal')">Registrate</a></div></div></div>
+</div>
+
+<div class="modal-veil" id="registerModal" onclick="closeModalOuter(event,'registerModal')">
+  <div class="modal-box"><div class="modal-x" onclick="closeModal('registerModal')">✕</div><div class="modal-pad"><div class="auth-kicker">Creá tu cuenta</div><div class="auth-title">Registrarse</div><div class="auth-sub">Únite a la comunidad VORTE</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fg"><label>Nombre</label><input type="text" id="rFN" placeholder="Nombre"></div><div class="fg"><label>Apellido</label><input type="text" id="rLN" placeholder="Apellido"></div></div><div class="fg"><label>Email</label><input type="email" id="rEM" placeholder="tu@email.com"><div class="ferr" id="rEMerr">Email ya en uso</div></div><div class="fg"><label>Contraseña</label><input type="password" id="rPW" placeholder="Mín. 8 caracteres"><div class="ferr" id="rPWerr">Mínimo 8 caracteres</div></div><div class="fg"><label>Confirmar Contraseña</label><input type="password" id="rCP" placeholder="Repetí tu contraseña"><div class="ferr" id="rCPerr">Las contraseñas no coinciden</div></div><div style="display:flex;gap:9px;align-items:flex-start;margin-bottom:18px"><input type="checkbox" id="terms" style="margin-top:2px;accent-color:var(--txt2)"><label for="terms" style="font-size:11px;color:var(--txt3);cursor:pointer">Acepto los <a style="color:var(--txt2)">términos y condiciones</a></label></div><button class="btn btn-w" style="width:100%;justify-content:center;padding:15px" onclick="doRegister()">Crear Cuenta</button><div class="auth-swap">¿Ya tenés cuenta? <a onclick="swModal('registerModal','loginModal')">Iniciá sesión</a></div></div></div>
+</div>
+
+<div class="modal-veil" id="forgotModal" onclick="closeModalOuter(event,'forgotModal')">
+  <div class="modal-box"><div class="modal-x" onclick="closeModal('forgotModal')">✕</div><div class="modal-pad"><div class="auth-kicker">Recuperar acceso</div><div class="auth-title">¿Olvidaste tu contraseña?</div><div class="auth-sub">Te enviaremos un link a tu email</div><div class="fg"><label>Email</label><input type="email" id="frEM" placeholder="tu@email.com"></div><button class="btn btn-w" style="width:100%;justify-content:center;padding:15px" onclick="doForgot()">Enviar Link</button><div class="auth-swap"><a onclick="swModal('forgotModal','loginModal')">Volver a Ingresar</a></div></div></div>
+</div>
+
+<div class="modal-veil pdetail-modal" id="prodModal" onclick="closeModalOuter(event,'prodModal')">
+  <div class="modal-box" style="max-width:1000px" id="prodModalBox"></div>
+</div>
+
+<div class="modal-veil" id="addProdModal" onclick="closeModalOuter(event,'addProdModal')">
+  <div class="modal-box" style="max-width:540px"><div class="modal-x" onclick="closeModal('addProdModal')">✕</div><div class="modal-pad"><div class="auth-kicker">Admin</div><div class="auth-title">Nuevo Producto</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fg" style="grid-column:1/-1"><label>Nombre</label><input type="text" id="apN" placeholder="Ej: Campera Bomber"></div><div class="fg"><label>Precio ($)</label><input type="number" id="apP" placeholder="25000"></div><div class="fg"><label>Stock</label><input type="number" id="apS" placeholder="50"></div><div class="fg"><label>Categoría</label><select id="apC"><option value="mujer">Mujer</option><option value="hombre">Hombre</option><option value="accesorios">Accesorios</option><option value="calzado">Calzado</option></select></div><div class="fg"><label>Marca</label><input type="text" id="apBR" placeholder="VORTE"></div><div class="fg" style="grid-column:1/-1"><label>URL Imagen</label><input type="text" id="apI" placeholder="https://images.unsplash.com/..."></div><div class="fg" style="grid-column:1/-1"><label>Descripción</label><textarea rows="3" id="apD" style="resize:none" placeholder="Descripción..."></textarea></div></div><button class="btn btn-w" style="width:100%;justify-content:center;padding:15px;margin-top:6px" onclick="saveProd()">Guardar Producto</button></div></div>
+</div>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<!-- Datos -->
+<script src="data/products.js"></script>
+<!-- Estado global -->
+<script src="js/state.js"></script>
+<!-- UI / helpers -->
+<script src="js/ui.js"></script>
+<!-- Productos y cards -->
+<script src="js/products.js"></script>
+<!-- Carrito y wishlist -->
+<script src="js/cart.js"></script>
+<!-- Auth -->
+<script src="js/auth.js"></script>
+<!-- Tienda y filtros -->
+<script src="js/store.js"></script>
+<!-- Checkout -->
+<script src="js/checkout.js"></script>
+<!-- Perfil y pedidos -->
+<script src="js/profile.js"></script>
+<!-- Admin -->
+<script src="js/admin.js"></script>
+<!-- Router e init -->
+<script src="js/router.js"></script>
+
+</body>
+</html>
