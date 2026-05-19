@@ -120,14 +120,21 @@ function searchProds(val) {
 function openAddProd() {
   _editProdId = null;
   document.querySelector('#addProdModal .auth-title').textContent = 'Nuevo Producto';
-  ['apN','apP','apS','apI','apD'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('apOG') && (document.getElementById('apOG').value = '');
-  document.getElementById('apC').value  = 'mujer';
-  document.getElementById('apBR').value = 'VORTE';
-  if (document.getElementById('apSizes'))  document.getElementById('apSizes').value  = 'XS,S,M,L,XL';
-  if (document.getElementById('apColors')) document.getElementById('apColors').value = '#1a1a1a,#e8e0d0';
-  if (document.getElementById('apNew'))    document.getElementById('apNew').checked   = false;
-  if (document.getElementById('apSale'))   document.getElementById('apSale').checked  = false;
+
+  // Limpiar todos los campos
+  document.getElementById('apN').value      = '';
+  document.getElementById('apP').value      = '';
+  document.getElementById('apS').value      = '';
+  document.getElementById('apI').value      = '';
+  document.getElementById('apD').value      = '';
+  document.getElementById('apC').value      = 'mujer';
+  document.getElementById('apBR').value     = 'VORTE';
+  document.getElementById('apOG').value     = '';
+  document.getElementById('apSizes').value  = 'XS,S,M,L,XL';
+  document.getElementById('apColors').value = '#1a1a1a,#e8e0d0';
+  document.getElementById('apNew').checked  = false;
+  document.getElementById('apSale').checked = false;
+
   openModal('addProdModal');
 }
 
@@ -136,18 +143,20 @@ function openEditProd(id) {
   if (!p) return;
   _editProdId = id;
   document.querySelector('#addProdModal .auth-title').textContent = 'Editar Producto';
-  document.getElementById('apN').value = p.name || '';
-  document.getElementById('apP').value = p.price || '';
-  document.getElementById('apS').value = p.stock || 0;
-  document.getElementById('apC').value = p.cat || 'mujer';
-  document.getElementById('apBR').value = p.brand || 'VORTE';
-  document.getElementById('apI').value = p.imgs[0] || '';
-  document.getElementById('apD').value = p.desc || '';
-  if (document.getElementById('apOG'))     document.getElementById('apOG').value     = p.og || '';
-  if (document.getElementById('apSizes'))  document.getElementById('apSizes').value  = (p.sizes || []).join(',');
-  if (document.getElementById('apColors')) document.getElementById('apColors').value = (p.colors || []).join(',');
-  if (document.getElementById('apNew'))    document.getElementById('apNew').checked   = !!p.isNew;
-  if (document.getElementById('apSale'))   document.getElementById('apSale').checked  = p.badge === 'sale';
+
+  document.getElementById('apN').value      = p.name   || '';
+  document.getElementById('apP').value      = p.price  || '';
+  document.getElementById('apS').value      = p.stock  ?? 0;
+  document.getElementById('apC').value      = p.cat    || 'mujer';
+  document.getElementById('apBR').value     = p.brand  || 'VORTE';
+  document.getElementById('apI').value      = p.imgs[0] || '';
+  document.getElementById('apD').value      = p.desc   || '';
+  document.getElementById('apOG').value     = p.og     || '';
+  document.getElementById('apSizes').value  = (p.sizes  || []).join(',');
+  document.getElementById('apColors').value = (p.colors || []).join(',');
+  document.getElementById('apNew').checked  = !!p.isNew;
+  document.getElementById('apSale').checked = p.badge === 'sale';
+
   openModal('addProdModal');
 }
 
@@ -155,56 +164,73 @@ function saveProd() {
   const name  = document.getElementById('apN').value.trim();
   const price = parseInt(document.getElementById('apP').value);
   const stock = parseInt(document.getElementById('apS').value) || 0;
+
   if (!name || !price) { toast('Completá nombre y precio', 'err'); return; }
 
+  // Imagen
   const imgVal = document.getElementById('apI').value.trim();
-  const imgs   = imgVal ? [imgVal] : ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700&q=85'];
+  const imgs   = imgVal
+    ? [imgVal]
+    : ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700&q=85'];
 
-  // Campos opcionales del modal (el modal del index.html es más simple)
-  const og     = document.getElementById('apOG')     ? parseInt(document.getElementById('apOG').value) || null    : null;
-  const sizes  = document.getElementById('apSizes')  ? document.getElementById('apSizes').value.split(',').map(s => s.trim()).filter(Boolean)  : ['S','M','L'];
-  const colors = document.getElementById('apColors') ? document.getElementById('apColors').value.split(',').map(s => s.trim()).filter(Boolean) : ['#1a1a1a'];
-  const isNew  = document.getElementById('apNew')    ? document.getElementById('apNew').checked  : false;
-  const isSale = document.getElementById('apSale')   ? document.getElementById('apSale').checked : false;
+  // Precio original (para tachado y badge sale)
+  const ogRaw = document.getElementById('apOG').value;
+  const og    = ogRaw ? parseInt(ogRaw) || null : null;
+
+  // Talles: separados por coma, sin espacios
+  const sizesRaw = document.getElementById('apSizes').value;
+  const sizes    = sizesRaw
+    ? sizesRaw.split(',').map(s => s.trim()).filter(Boolean)
+    : ['S', 'M', 'L'];
+
+  // Colores: separados por coma, sin espacios
+  const colorsRaw = document.getElementById('apColors').value;
+  const colors    = colorsRaw
+    ? colorsRaw.split(',').map(s => s.trim()).filter(Boolean)
+    : ['#1a1a1a'];
+
+  const isNew  = document.getElementById('apNew').checked;
+  const isSale = document.getElementById('apSale').checked;
+  const badge  = isSale ? 'sale' : isNew ? 'new' : null;
 
   if (_editProdId !== null) {
-    // ── Editar existente ──
+    // ── Editar existente ──────────────────────────
     const p = S.prods.find(x => x.id === _editProdId);
     if (!p) return;
     Object.assign(p, {
       name,
-      brand:  document.getElementById('apBR').value || 'VORTE',
+      brand:  document.getElementById('apBR').value.trim() || 'VORTE',
       cat:    document.getElementById('apC').value,
       price, og, stock, imgs,
-      sizes:  sizes.length  ? sizes  : ['S','M','L'],
+      sizes:  sizes.length  ? sizes  : ['S', 'M', 'L'],
       colors: colors.length ? colors : ['#1a1a1a'],
-      desc:   document.getElementById('apD').value,
+      desc:   document.getElementById('apD').value.trim(),
       isNew,
-      badge:  isSale ? 'sale' : isNew ? 'new' : null,
+      badge,
     });
-    toast('Producto actualizado', 'ok');
+    toast('Producto actualizado ✓', 'ok');
   } else {
-    // ── Nuevo producto ──
+    // ── Nuevo producto ────────────────────────────
     S.prods.push({
       id:      Date.now(),
       name,
-      brand:   document.getElementById('apBR').value || 'VORTE',
+      brand:   document.getElementById('apBR').value.trim() || 'VORTE',
       cat:     document.getElementById('apC').value,
       price, og,
       colors:  colors.length ? colors : ['#1a1a1a'],
-      sizes:   sizes.length  ? sizes  : ['S','M','L'],
+      sizes:   sizes.length  ? sizes  : ['S', 'M', 'L'],
       imgs,
       rating:  0,
       reviews: 0,
-      badge:   isSale ? 'sale' : isNew ? 'new' : null,
+      badge,
       stock,
-      desc:    document.getElementById('apD').value,
+      desc:    document.getElementById('apD').value.trim(),
       isNew,
     });
-    toast('Producto agregado', 'ok');
+    toast('Producto agregado ✓', 'ok');
   }
 
-  // ✅ Guardar en localStorage — la tienda lo leerá al instante
+  // ✅ Guardar en localStorage → la tienda lo lee al instante
   saveAllProds();
 
   closeModal('addProdModal');
@@ -222,7 +248,7 @@ function deleteProd(id) {
   if (!confirm('¿Eliminar este producto?')) return;
   S.prods = S.prods.filter(p => p.id !== id);
 
-  // ✅ Guardar en localStorage — desaparece de la tienda al instante
+  // ✅ Guardar en localStorage → desaparece de la tienda al instante
   saveAllProds();
 
   renderAProds();
@@ -231,6 +257,15 @@ function deleteProd(id) {
   buildFilters();
   renderStore();
   toast('Producto eliminado', 'ok');
+}
+
+// ── Resetear productos a los originales del archivo ──
+// Útil durante desarrollo: llamar resetProds() desde consola
+function resetProds() {
+  if (!confirm('¿Resetear todos los productos al estado original del archivo?\nSe perderán todos los cambios del admin.')) return;
+  localStorage.removeItem('v_prods_all');
+  localStorage.removeItem('v_data_version'); // fuerza reload desde PRODS
+  location.reload();
 }
 
 // ── PEDIDOS ───────────────────────────────────────
@@ -346,10 +381,9 @@ function renderACoupons() {
 
 function openAddCoupon() {
   _editCouponId = null;
-  // Reusar el modal de cupón si existe, si no, usar prompt simple
   if (document.getElementById('couponModal')) {
     ['acCode','acValue','acMin','acMax'].forEach(id => document.getElementById(id) && (document.getElementById(id).value = ''));
-    document.getElementById('acType') && (document.getElementById('acType').value = 'percent');
+    document.getElementById('acType')   && (document.getElementById('acType').value   = 'percent');
     document.getElementById('acActive') && (document.getElementById('acActive').checked = true);
     openModal('couponModal');
   } else {
@@ -388,8 +422,8 @@ function saveCoupon() {
   if (!code || !value) { toast('Completá código y valor', 'err'); return; }
   const data = {
     code, type, value,
-    minOrder: parseInt(document.getElementById('acMin')?.value) || 0,
-    maxUses:  parseInt(document.getElementById('acMax')?.value) || 0,
+    minOrder: parseInt(document.getElementById('acMin')?.value)  || 0,
+    maxUses:  parseInt(document.getElementById('acMax')?.value)  || 0,
     active:   document.getElementById('acActive')?.checked ?? true,
   };
   const list = getACoupons();
@@ -573,12 +607,12 @@ function getAContent() {
 
 function renderAContent() {
   const c = getAContent();
-  document.getElementById('acHeroTag').value  = c.heroTag   || '';
-  document.getElementById('acHeroH1').value   = c.heroH1    || '';
-  document.getElementById('acHeroDesc').value = c.heroDesc  || '';
+  document.getElementById('acHeroTag').value  = c.heroTag        || '';
+  document.getElementById('acHeroH1').value   = c.heroH1         || '';
+  document.getElementById('acHeroDesc').value = c.heroDesc       || '';
   document.getElementById('acTicker').value   = (c.tickerItems || []).join(', ');
-  document.getElementById('acBannerK').value  = c.bannerKicker || '';
-  document.getElementById('acBannerT').value  = c.bannerTitle  || '';
+  document.getElementById('acBannerK').value  = c.bannerKicker   || '';
+  document.getElementById('acBannerT').value  = c.bannerTitle    || '';
 }
 
 function saveAdminContent() {
@@ -591,35 +625,36 @@ function saveAdminContent() {
   c.bannerTitle  = document.getElementById('acBannerT').value.trim();
   localStorage.setItem('v_content', JSON.stringify(c));
   applyContent(c);
-  toast('Contenido guardado y aplicado', 'ok');
+  toast('Contenido guardado y aplicado ✓', 'ok');
 }
 
 // Aplica el contenido al DOM de la tienda en tiempo real
 function applyContent(c) {
-  // Hero
   const heroTag = document.querySelector('.hero-tag span');
   if (heroTag && c.heroTag) heroTag.textContent = c.heroTag;
+
   const heroH1 = document.querySelector('.hero-h1');
   if (heroH1 && c.heroH1) heroH1.innerHTML = c.heroH1;
+
   const heroDesc = document.querySelector('.hero-desc');
   if (heroDesc && c.heroDesc) heroDesc.textContent = c.heroDesc;
-  // Ticker
+
   if (c.tickerItems?.length) {
     const track = document.getElementById('tTrack');
     if (track) {
-      const items = [...c.tickerItems, ...c.tickerItems]
+      track.innerHTML = [...c.tickerItems, ...c.tickerItems]
         .map(t => `<div class="t-item">${t}</div>`).join('');
-      track.innerHTML = items;
     }
   }
-  // Banner
+
   const fbKicker = document.querySelector('.fb-kicker');
   if (fbKicker && c.bannerKicker) fbKicker.textContent = c.bannerKicker;
+
   const fbTitle = document.querySelector('.fb-title');
   if (fbTitle && c.bannerTitle) fbTitle.innerHTML = c.bannerTitle;
 }
 
-// ── INIT CONTENIDO al cargar ──────────────────────
+// ── Init contenido al cargar ──────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   const saved = localStorage.getItem('v_content');
   if (saved) applyContent(JSON.parse(saved));

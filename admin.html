@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VORTE — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* ── Login ── */
+  #adminLogin {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; background: var(--bg);
+  }
+  #adminLogin .login-box {
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: var(--r8); padding: 48px 44px; width: 100%; max-width: 420px;
+  }
+  #adminLogin .login-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300;
+    letter-spacing: .25em; color: var(--txt); text-align: center; margin-bottom: 6px;
+  }
+  #adminLogin .login-sub {
+    text-align: center; font-size: 10px; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--txt3); margin-bottom: 36px;
+  }
+  #adminLogin .login-err {
+    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.3);
+    color: #f87171; font-size: 12px; padding: 10px 14px;
+    border-radius: var(--r4); margin-bottom: 16px; display: none;
+  }
+  #adminLogin .login-err.on { display: block; }
+
+  /* ── Panel ── */
+  #adminPanel { display: none; }
+  #adminPanel.on { display: flex; min-height: 100vh; }
+
+  .admin-topbar {
+    position: fixed; top: 0; left: 240px; right: 0; height: 56px;
+    background: var(--bg2); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; z-index: 100;
+  }
+  .admin-topbar-left { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt3); }
+  .admin-topbar-right { display: flex; align-items: center; gap: 16px; }
+  .admin-topbar-user  { font-size: 12px; color: var(--txt2); font-weight: 500; }
+  .admin-topbar-store {
+    font-size: 11px; color: var(--txt3); border: 1px solid var(--line);
+    padding: 5px 12px; border-radius: var(--r4); cursor: pointer; transition: color .2s, border-color .2s;
+  }
+  .admin-topbar-store:hover { color: var(--txt); border-color: var(--txt3); }
+
+  .admin-side {
+    position: fixed; top: 0; left: 0; width: 240px;
+    height: 100vh; overflow-y: auto; padding-top: 24px;
+  }
+  .admin-side-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300;
+    letter-spacing: .3em; color: var(--txt); padding: 0 24px 20px;
+    border-bottom: 1px solid var(--line); margin-bottom: 16px;
+  }
+  .admin-side-logo span {
+    display: block; font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--txt3); font-family: 'Manrope', sans-serif; margin-top: 2px;
+  }
+  .admin-content { margin-left: 240px; margin-top: 56px; padding: 32px 36px; flex: 1; min-width: 0; }
+
+  /* ── Upload zone ── */
+  .img-upload-zone {
+    border: 2px dashed var(--line); border-radius: var(--r4); padding: 24px 20px;
+    text-align: center; cursor: pointer; transition: border-color .2s, background .2s; position: relative;
+  }
+  .img-upload-zone:hover, .img-upload-zone.drag { border-color: var(--txt2); background: var(--bg3); }
+  .img-upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .img-upload-zone .upload-hint { font-size: 12px; color: var(--txt3); pointer-events: none; }
+  .img-upload-zone .upload-hint strong { color: var(--txt2); }
+
+  #imgPreviewWrap {
+    display: none; align-items: center; gap: 12px; margin-top: 10px;
+    padding: 10px 12px; background: var(--bg3);
+    border-radius: var(--r4); border: 1px solid var(--line);
+  }
+  #imgPreviewWrap img { width: 48px; height: 60px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+  #imgPreviewWrap .img-info { flex: 1; min-width: 0; }
+  #imgPreviewWrap .img-name { font-size: 11px; color: var(--txt); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #imgPreviewWrap .img-size { font-size: 10px; color: var(--txt3); margin-top: 2px; }
+  #imgPreviewWrap .img-del  { font-size: 11px; color: #f87171; cursor: pointer; flex-shrink: 0; }
+  #imgPreviewWrap .img-del:hover { text-decoration: underline; }
+
+  #uploadProgress { display: none; height: 3px; background: var(--bg3); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  #uploadProgress .bar { height: 100%; width: 0%; background: var(--txt2); border-radius: 2px; transition: width .3s; }
+
+  #toasts { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- ════════ LOGIN ════════ -->
+<div id="adminLogin">
+  <div class="login-box">
+    <div class="login-logo">VORTE</div>
+    <div class="login-sub">Panel de Administración</div>
+    <div class="login-err" id="loginErr">Email o contraseña incorrectos</div>
+    <div class="fg">
+      <label>Email</label>
+      <input type="email" id="aLEM" placeholder="admin@vorte.com" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <div class="fg">
+      <label>Contraseña</label>
+      <input type="password" id="aLPW" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <button class="btn btn-w" style="width:100%;justify-content:center;padding:15px;margin-top:8px" onclick="adminLogin()">
+      Ingresar al Panel
+    </button>
+    <div style="margin-top:20px;text-align:center">
+      <a href="index.html" style="font-size:11px;color:var(--txt3);text-decoration:none;letter-spacing:.05em">← Volver a la tienda</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ PANEL ════════ -->
+<div id="adminPanel">
+
+  <!-- SIDEBAR -->
+  <div class="admin-side">
+    <div class="admin-side-logo">VORTE<span>Admin Panel</span></div>
+    <div class="admin-side-label">Principal</div>
+    <div class="aside-link on" onclick="showAS('dash',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+    </div>
+    <div class="aside-link" onclick="showAS('products',this)">
+      <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Productos
+    </div>
+    <div class="aside-link" onclick="showAS('orders',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Pedidos
+    </div>
+    <div class="aside-link" onclick="showAS('users',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Usuarios
+    </div>
+    <div class="aside-link" onclick="showAS('coupons',this)">
+      <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Cupones
+    </div>
+    <div class="aside-link" onclick="showAS('shipping',this)">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Envíos
+    </div>
+    <div class="aside-link" onclick="showAS('stats',this)">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Estadísticas
+    </div>
+    <div class="admin-side-label">Config</div>
+    <div class="aside-link" onclick="showAS('content',this)">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Contenido
+    </div>
+    <div class="aside-link" onclick="window.open('index.html','_blank')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ver Tienda
+    </div>
+    <div class="aside-link" style="color:#f87171;margin-top:10px" onclick="adminLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Cerrar Sesión
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="admin-topbar">
+    <div class="admin-topbar-left" id="topbarTitle">Dashboard</div>
+    <div class="admin-topbar-right">
+      <span class="admin-topbar-user" id="topbarUser">Admin</span>
+      <span class="admin-topbar-store" onclick="window.open('index.html','_blank')">Ver tienda →</span>
+    </div>
+  </div>
+
+  <!-- CONTENIDO -->
+  <div class="admin-content">
+
+    <!-- DASHBOARD -->
+    <div class="asec on" id="asec-dash">
+      <div class="admin-page-title">Dashboard</div>
+      <div class="astats" style="grid-template-columns:repeat(3,1fr)" id="aDashStats"></div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+        <div class="atable-wrap">
+          <div class="atable-head"><h3>Últimos Pedidos</h3></div>
+          <table class="atable"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Pago</th></tr></thead><tbody id="aDashOrders"></tbody></table>
+        </div>
+        <div class="atable-wrap" style="padding:0">
+          <div class="atable-head"><h3>Top Productos</h3></div>
+          <div style="padding:14px 18px" id="aDashTopProds"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div class="asec" id="asec-products">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+        <div class="admin-page-title" style="margin:0">Productos</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="aProdSearch" placeholder="Buscar producto..." oninput="searchProds(this.value)"
+            style="background:var(--bg3);border:1px solid var(--line);color:var(--txt);font-size:12px;padding:9px 14px;border-radius:var(--r4);outline:none;width:200px">
+          <span id="aProdCount" style="font-size:11px;color:var(--txt3)"></span>
+          <button class="btn btn-w btn-sm" onclick="openAddProd()">+ Agregar</button>
+        </div>
+      </div>
+      <div class="atable-wrap">
+        <table class="atable">
+          <thead><tr><th>#</th><th>Img</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Precio Orig.</th><th>Stock</th><th>Tags</th><th>Acciones</th></tr></thead>
+          <tbody id="aProdTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div class="asec" id="asec-orders">
+      <div class="admin-page-title">Pedidos</div>
+      <div id="aOrdFilters" style="display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap"></div>
+      <div class="atable-wrap">
+        <table class="atable"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Pago</th><th>Envío</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="aOrdsTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div class="asec" id="asec-users">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+        <div class="admin-page-title" style="margin:0">Usuarios</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="aUserSearch" placeholder="Buscar usuario..." oninput="searchUsers(this.value)"
+            style="background:var(--bg3);border:1px solid var(--line);color:var(--txt);font-size:12px;padding:9px 14px;border-radius:var(--r4);outline:none;width:200px">
+          <span id="aUserCount" style="font-size:11px;color:var(--txt3)"></span>
+        </div>
+      </div>
+      <div class="atable-wrap">
+        <table class="atable"><thead><tr><th>Avatar</th><th>Nombre</th><th>Email</th><th>Pedidos</th><th>Total Gastado</th><th>Registro</th><th>Rol</th><th>Acciones</th></tr></thead><tbody id="aUsersTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CUPONES -->
+    <div class="asec" id="asec-coupons">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <div class="admin-page-title" style="margin:0">Cupones de Descuento</div>
+        <button class="btn btn-w btn-sm" onclick="openAddCoupon()">+ Nuevo Cupón</button>
+      </div>
+      <div class="atable-wrap">
+        <table class="atable"><thead><tr><th>Código</th><th>Descuento</th><th>Mín. Compra</th><th>Máx. Usos</th><th>Usados</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="aCouponsTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ENVÍOS -->
+    <div class="asec" id="asec-shipping">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <div class="admin-page-title" style="margin:0">Métodos de Envío</div>
+        <button class="btn btn-w btn-sm" onclick="openAddShip()">+ Agregar Envío</button>
+      </div>
+      <div class="atable-wrap">
+        <table class="atable"><thead><tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Acciones</th></tr></thead><tbody id="aShipsTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="asec" id="asec-stats">
+      <div class="admin-page-title">Estadísticas</div>
+      <div id="aStatsContent"></div>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="asec" id="asec-content">
+      <div class="admin-page-title">Contenido del Sitio</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="atable-wrap" style="padding:22px">
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-bottom:16px">Hero Principal</div>
+          <div class="fg"><label>Etiqueta superior</label><input type="text" id="acHeroTag"></div>
+          <div class="fg"><label>Título H1 (admite HTML)</label><input type="text" id="acHeroH1"></div>
+          <div class="fg"><label>Descripción</label><textarea id="acHeroDesc" rows="3" style="resize:none"></textarea></div>
+        </div>
+        <div class="atable-wrap" style="padding:22px">
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-bottom:16px">Banner & Ticker</div>
+          <div class="fg"><label>Ticker (separados por coma)</label><input type="text" id="acTicker"></div>
+          <div class="fg"><label>Banner — Kicker</label><input type="text" id="acBannerK"></div>
+          <div class="fg"><label>Banner — Título (admite HTML)</label><input type="text" id="acBannerT"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-w" onclick="saveAdminContent()">Guardar Contenido</button>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /adminPanel -->
+
+<!-- ════════ MODAL PRODUCTO ════════ -->
+<div class="modal-veil" id="addProdModal" onclick="closeModalOuter(event,'addProdModal')">
+  <div class="modal-box" style="max-width:620px">
+    <div class="modal-x" onclick="closeModal('addProdModal')">✕</div>
+    <div class="modal-pad">
+      <div class="auth-kicker">Admin</div>
+      <div class="auth-title" id="modalProdTitle">Nuevo Producto</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+        <div class="fg" style="grid-column:1/-1">
+          <label>Nombre</label>
+          <input type="text" id="apN" placeholder="Ej: Campera Bomber">
+        </div>
+
+        <div class="fg">
+          <label>Precio ($)</label>
+          <input type="number" id="apP" placeholder="25000">
+        </div>
+        <div class="fg">
+          <label>Precio original ($) <span style="color:var(--txt3);font-weight:300;font-size:10px">— para descuento</span></label>
+          <input type="number" id="apOG" placeholder="35000">
+        </div>
+
+        <div class="fg">
+          <label>Stock</label>
+          <input type="number" id="apS" placeholder="50">
+        </div>
+        <div class="fg">
+          <label>Orden de aparición <span style="color:var(--txt3);font-weight:300;font-size:10px">— menor número = primero</span></label>
+          <input type="number" id="apOrder" placeholder="1" min="1">
+        </div>
+
+        <div class="fg">
+          <label>Categoría</label>
+          <select id="apC">
+            <option value="mujer">Mujer</option>
+            <option value="hombre">Hombre</option>
+            <option value="accesorios">Accesorios</option>
+            <option value="calzado">Calzado</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Marca</label>
+          <input type="text" id="apBR" placeholder="VORTE">
+        </div>
+
+        <div class="fg" style="grid-column:1/-1">
+          <label>Talles <span style="color:var(--txt3);font-weight:300;font-size:10px">— separados por coma</span></label>
+          <input type="text" id="apSizes" placeholder="XS,S,M,L,XL">
+        </div>
+
+        <div class="fg" style="grid-column:1/-1">
+          <label>Colores <span style="color:var(--txt3);font-weight:300;font-size:10px">— hex separados por coma</span></label>
+          <input type="text" id="apColors" placeholder="#1a1a1a,#e8e0d0,#8b5e3c">
+        </div>
+
+        <!-- Imagen -->
+        <div class="fg" style="grid-column:1/-1">
+          <label>Imagen del producto</label>
+
+          <div class="img-upload-zone" id="uploadZone"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="handleImgDrop(event)">
+            <input type="file" id="apImgFile" accept="image/*" onchange="handleImgFile(this)">
+            <div class="upload-hint">
+              <svg viewBox="0 0 24 24" style="width:28px;height:28px;stroke:var(--txt3);fill:none;stroke-width:1.5;margin-bottom:8px">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+              </svg><br>
+              <strong>Hacé clic o arrastrá</strong> una imagen aquí<br>
+              <span style="font-size:10px">JPG, PNG, WEBP — máx. 8 MB</span>
+            </div>
+          </div>
+
+          <div id="uploadProgress"><div class="bar" id="uploadBar"></div></div>
+
+          <div id="imgPreviewWrap">
+            <img id="imgPreviewImg" src="" alt="preview">
+            <div class="img-info">
+              <div class="img-name" id="imgPreviewName">—</div>
+              <div class="img-size" id="imgPreviewSize">—</div>
+            </div>
+            <span class="img-del" onclick="clearImgUpload()">✕ Quitar</span>
+          </div>
+
+          <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
+            <div style="flex:1;height:1px;background:var(--line)"></div>
+            <span style="font-size:10px;color:var(--txt3);white-space:nowrap">o pegá una URL</span>
+            <div style="flex:1;height:1px;background:var(--line)"></div>
+          </div>
+          <input type="text" id="apI" placeholder="https://images.unsplash.com/..."
+            style="margin-top:8px" oninput="onUrlInput(this.value)">
+        </div>
+
+        <div class="fg" style="grid-column:1/-1">
+          <label>Descripción</label>
+          <textarea rows="3" id="apD" style="resize:none" placeholder="Descripción del producto..."></textarea>
+        </div>
+
+        <div style="grid-column:1/-1;display:flex;gap:24px;align-items:center;padding:4px 0">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--txt2)">
+            <input type="checkbox" id="apNew" style="accent-color:var(--txt2);width:14px;height:14px">
+            <span>Marcar como <strong>Nuevo</strong></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--txt2)">
+            <input type="checkbox" id="apSale" style="accent-color:#f87171;width:14px;height:14px">
+            <span>Marcar como <strong style="color:#f87171">Sale</strong></span>
+          </label>
+        </div>
+
+      </div>
+      <button class="btn btn-w" style="width:100%;justify-content:center;padding:15px;margin-top:14px" onclick="saveProd()">
+        Guardar Producto
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script src="data/products.js"></script>
+
+<script>
+// ─── ESTADO ──────────────────────────────────────
+const DATA_VERSION = '2';
+if (localStorage.getItem('v_data_version') !== DATA_VERSION) {
+  localStorage.removeItem('v_prods_all');
+  localStorage.setItem('v_data_version', DATA_VERSION);
+}
+function loadProds() {
+  const saved = localStorage.getItem('v_prods_all');
+  if (saved) return JSON.parse(saved);
+  const initial = JSON.parse(JSON.stringify(PRODS));
+  localStorage.setItem('v_prods_all', JSON.stringify(initial));
+  return initial;
+}
+const S = {
+  prods:   loadProds(),
+  orders:  JSON.parse(localStorage.getItem('v_orders') || '[]'),
+  users:   JSON.parse(localStorage.getItem('v_users')  || '[]'),
+  cart: [], wish: [], user: null, filters: {},
+};
+</script>
+
+<script>
+// ─── HELPERS ─────────────────────────────────────
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  t.textContent = msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.classList.add('out'), 2800);
+  setTimeout(() => t.remove(), 3300);
+}
+function openModal(id)  { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+function closeModalOuter(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+document.documentElement.setAttribute('data-theme', localStorage.getItem('v_theme') || 'dark');
+</script>
+
+<script>
+// ─── LOGIN ───────────────────────────────────────
+function adminLogin() {
+  const em = document.getElementById('aLEM').value.trim();
+  const pw = document.getElementById('aLPW').value;
+  const err = document.getElementById('loginErr');
+  if (em === 'admin@vorte.com' && pw === 'admin123') {
+    S.user = { id:'admin', firstName:'Admin', lastName:'VORTE', email:em, role:'admin' };
+    err.classList.remove('on'); showPanel(); return;
+  }
+  const u = S.users.find(u => u.email === em && u.pw === btoa(pw) && u.role === 'admin');
+  if (u) { S.user = u; err.classList.remove('on'); showPanel(); return; }
+  err.classList.add('on');
+}
+function showPanel() {
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminPanel').classList.add('on');
+  document.getElementById('topbarUser').textContent = S.user.firstName + ' ' + S.user.lastName;
+  renderADash();
+}
+function adminLogout() {
+  document.getElementById('adminPanel').classList.remove('on');
+  document.getElementById('adminLogin').style.display = 'flex';
+  document.getElementById('aLPW').value = '';
+  S.user = null;
+}
+// Auto-login si ya hay sesión admin en la tienda
+(function() {
+  try {
+    const u = JSON.parse(localStorage.getItem('v_user') || 'null');
+    if (u?.role === 'admin') { S.user = u; showPanel(); }
+  } catch(e) {}
+})();
+</script>
+
+<script>
+// ─── NAVEGACIÓN ──────────────────────────────────
+const sectionTitles = { dash:'Dashboard', products:'Productos', orders:'Pedidos', users:'Usuarios', coupons:'Cupones', shipping:'Envíos', stats:'Estadísticas', content:'Contenido' };
+function showAS(sec, el) {
+  document.querySelectorAll('.asec').forEach(s => s.classList.remove('on'));
+  document.getElementById('asec-' + sec)?.classList.add('on');
+  document.querySelectorAll('.aside-link').forEach(a => a.classList.remove('on'));
+  (el || event?.currentTarget)?.classList.add('on');
+  document.getElementById('topbarTitle').textContent = sectionTitles[sec] || sec;
+  if (sec === 'dash')     renderADash();
+  if (sec === 'products') renderAProds();
+  if (sec === 'orders')   renderAOrders();
+  if (sec === 'users')    renderAUsers();
+  if (sec === 'coupons')  renderACoupons();
+  if (sec === 'shipping') renderAShipping();
+  if (sec === 'stats')    renderAStats();
+  if (sec === 'content')  renderAContent();
+}
+</script>
+
+<script>
+// ─── UPLOAD DE IMAGEN ────────────────────────────
+let _uploadedImgUrl = '';
+
+function handleImgFile(input) {
+  const file = input.files[0];
+  if (file) uploadImgToServer(file);
+}
+function handleImgDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) { toast('Solo se aceptan imágenes', 'err'); return; }
+  uploadImgToServer(file);
+}
+async function uploadImgToServer(file) {
+  if (file.size > 8 * 1024 * 1024) { toast('La imagen supera los 8 MB', 'err'); return; }
+  const prog = document.getElementById('uploadProgress');
+  const bar  = document.getElementById('uploadBar');
+  prog.style.display = 'block'; bar.style.width = '30%';
+  const fd = new FormData();
+  fd.append('image', file);
+  try {
+    bar.style.width = '60%';
+    const res  = await fetch('http://localhost:3000/upload_image', { method: 'POST', body: fd });
+    bar.style.width = '90%';
+    if (!res.ok) throw new Error('Error ' + res.status);
+    const data = await res.json();
+    if (!data.url) throw new Error('Sin URL');
+    bar.style.width = '100%';
+    setTimeout(() => { prog.style.display = 'none'; bar.style.width = '0%'; }, 400);
+    _uploadedImgUrl = 'http://localhost:3000' + data.url;
+    document.getElementById('apI').value = '';
+    showImgPreview(_uploadedImgUrl, file.name, file.size);
+    toast('Imagen subida ✓', 'ok');
+  } catch(err) {
+    prog.style.display = 'none'; bar.style.width = '0%';
+    toast('Error al subir: ' + err.message, 'err');
+  }
+}
+function showImgPreview(url, name, size) {
+  document.getElementById('imgPreviewImg').src  = url;
+  document.getElementById('imgPreviewName').textContent = name;
+  document.getElementById('imgPreviewSize').textContent = size
+    ? (size / 1024 < 1000 ? Math.round(size/1024) + ' KB' : (size/1024/1024).toFixed(1) + ' MB') : '';
+  document.getElementById('imgPreviewWrap').style.display = 'flex';
+  document.getElementById('uploadZone').style.display     = 'none';
+}
+function clearImgUpload() {
+  _uploadedImgUrl = '';
+  document.getElementById('imgPreviewWrap').style.display = 'none';
+  document.getElementById('uploadZone').style.display     = 'block';
+  document.getElementById('apImgFile').value = '';
+}
+function onUrlInput(val) {
+  if (val.trim()) { clearImgUpload(); _uploadedImgUrl = ''; }
+}
+</script>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ─── OVERRIDES ───────────────────────────────────
+// Funciones de tienda que no existen en admin.html
+function renderFeatured() {}
+function renderNew()      {}
+function buildFilters()   {}
+function renderStore()    {}
+
+function saveAdminContent() {
+  const c = {
+    heroTag:      document.getElementById('acHeroTag').value.trim(),
+    heroH1:       document.getElementById('acHeroH1').value.trim(),
+    heroDesc:     document.getElementById('acHeroDesc').value.trim(),
+    tickerItems:  document.getElementById('acTicker').value.split(',').map(s => s.trim()).filter(Boolean),
+    bannerKicker: document.getElementById('acBannerK').value.trim(),
+    bannerTitle:  document.getElementById('acBannerT').value.trim(),
+  };
+  localStorage.setItem('v_content', JSON.stringify(c));
+  toast('Contenido guardado ✓ — se verá en la tienda al recargar', 'ok');
+}
+
+// ─── MODAL: openAddProd / openEditProd / saveProd ─
+// Versión completa con campo orden y upload de imagen
+
+function openAddProd() {
+  _editProdId = null;
+  document.getElementById('modalProdTitle').textContent = 'Nuevo Producto';
+  ['apN','apP','apOG','apS','apI','apD'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('apOrder').value  = S.prods.length + 1;
+  document.getElementById('apC').value      = 'mujer';
+  document.getElementById('apBR').value     = 'VORTE';
+  document.getElementById('apSizes').value  = 'XS,S,M,L,XL';
+  document.getElementById('apColors').value = '#1a1a1a,#e8e0d0';
+  document.getElementById('apNew').checked  = false;
+  document.getElementById('apSale').checked = false;
+  clearImgUpload();
+  openModal('addProdModal');
+}
+
+function openEditProd(id) {
+  const p = S.prods.find(x => x.id === id);
+  if (!p) return;
+  _editProdId = id;
+  document.getElementById('modalProdTitle').textContent = 'Editar Producto';
+  document.getElementById('apN').value      = p.name    || '';
+  document.getElementById('apP').value      = p.price   || '';
+  document.getElementById('apOG').value     = p.og      || '';
+  document.getElementById('apS').value      = p.stock   ?? 0;
+  document.getElementById('apOrder').value  = p.order   ?? '';
+  document.getElementById('apC').value      = p.cat     || 'mujer';
+  document.getElementById('apBR').value     = p.brand   || 'VORTE';
+  document.getElementById('apSizes').value  = (p.sizes  || []).join(',');
+  document.getElementById('apColors').value = (p.colors || []).join(',');
+  document.getElementById('apD').value      = p.desc    || '';
+  document.getElementById('apNew').checked  = !!p.isNew;
+  document.getElementById('apSale').checked = p.badge === 'sale';
+  document.getElementById('apI').value      = '';
+  clearImgUpload();
+  if (p.imgs?.[0]) {
+    _uploadedImgUrl = p.imgs[0];
+    showImgPreview(p.imgs[0], p.imgs[0].split('/').pop(), null);
+  }
+  openModal('addProdModal');
+}
+
+function saveProd() {
+  const name  = document.getElementById('apN').value.trim();
+  const price = parseInt(document.getElementById('apP').value);
+  const stock = parseInt(document.getElementById('apS').value) || 0;
+  if (!name || !price) { toast('Completá nombre y precio', 'err'); return; }
+
+  const urlManual = document.getElementById('apI').value.trim();
+  const imgFinal  = _uploadedImgUrl || urlManual ||
+    'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700&q=85';
+
+  const og     = parseInt(document.getElementById('apOG').value)    || null;
+  const order  = parseInt(document.getElementById('apOrder').value) || 9999;
+  const sizes  = document.getElementById('apSizes').value.split(',').map(s => s.trim()).filter(Boolean);
+  const colors = document.getElementById('apColors').value.split(',').map(s => s.trim()).filter(Boolean);
+  const isNew  = document.getElementById('apNew').checked;
+  const isSale = document.getElementById('apSale').checked;
+  const badge  = isSale ? 'sale' : isNew ? 'new' : null;
+
+  if (_editProdId !== null) {
+    const p = S.prods.find(x => x.id === _editProdId);
+    if (!p) return;
+    Object.assign(p, {
+      name, brand: document.getElementById('apBR').value.trim() || 'VORTE',
+      cat: document.getElementById('apC').value, price, og, stock,
+      imgs: [imgFinal], order,
+      sizes:  sizes.length  ? sizes  : ['S','M','L'],
+      colors: colors.length ? colors : ['#1a1a1a'],
+      desc: document.getElementById('apD').value.trim(), isNew, badge,
+    });
+    toast('Producto actualizado ✓', 'ok');
+  } else {
+    S.prods.push({
+      id: Date.now(), name,
+      brand:   document.getElementById('apBR').value.trim() || 'VORTE',
+      cat:     document.getElementById('apC').value,
+      price, og, stock, imgs: [imgFinal], order,
+      sizes:   sizes.length  ? sizes  : ['S','M','L'],
+      colors:  colors.length ? colors : ['#1a1a1a'],
+      rating: 0, reviews: 0, badge,
+      desc:    document.getElementById('apD').value.trim(), isNew,
+    });
+    toast('Producto agregado ✓', 'ok');
+  }
+
+  // Reordenar por campo order antes de guardar
+  S.prods.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+  localStorage.setItem('v_prods_all', JSON.stringify(S.prods));
+
+  closeModal('addProdModal');
+  _editProdId = null;
+  clearImgUpload();
+  renderAProds();
+}
+
+function deleteProd(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  S.prods = S.prods.filter(p => p.id !== id);
+  localStorage.setItem('v_prods_all', JSON.stringify(S.prods));
+  renderAProds();
+  toast('Producto eliminado', 'ok');
+}
+
+// renderAProds con columna # (orden)
+function renderAProds() {
+  const q    = (typeof _aProdSearch !== 'undefined' ? _aProdSearch : '').toLowerCase();
+  const list = q ? S.prods.filter(p => p.name.toLowerCase().includes(q) || (p.cat||'').includes(q)) : S.prods;
+  document.getElementById('aProdCount').textContent = list.length + ' productos';
+  document.getElementById('aProdTable').innerHTML = list.map(p => `
+    <tr>
+      <td style="color:var(--txt3);font-size:11px;text-align:center;font-weight:600">${p.order ?? '—'}</td>
+      <td><img src="${p.imgs[0]}" style="width:32px;height:42px;object-fit:cover;border-radius:3px"></td>
+      <td style="color:var(--txt);font-weight:500">${p.name}</td>
+      <td>${CATS.find(c => c.key === p.cat)?.name || p.cat}</td>
+      <td style="color:var(--txt)">$${p.price.toLocaleString('es-AR')}</td>
+      <td>${p.og ? '<s style="color:var(--txt3)">$' + p.og.toLocaleString('es-AR') + '</s>' : '—'}</td>
+      <td>
+        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;
+          background:${p.stock > 10 ? 'var(--green)' : p.stock > 0 ? 'var(--acc)' : 'var(--red)'};
+          margin-right:5px"></span>${p.stock}
+      </td>
+      <td style="font-size:9px">
+        ${p.isNew ? '<span style="background:rgba(96,165,250,.12);color:#60a5fa;padding:2px 5px;border-radius:2px;font-weight:700">NEW</span> ' : ''}
+        ${p.badge === 'sale' ? '<span style="background:rgba(248,113,113,.12);color:#f87171;padding:2px 5px;border-radius:2px;font-weight:700">SALE</span>' : ''}
+      </td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-o btn-sm" onclick="openEditProd(${p.id})">Editar</button>
+          <button class="btn btn-sm" style="background:#f87171;color:#fff;border:none" onclick="deleteProd(${p.id})">Eliminar</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+</script>
+
+</body>
+</html>

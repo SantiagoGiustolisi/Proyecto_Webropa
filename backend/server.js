@@ -1,10 +1,61 @@
 const express = require("express");
 const cors    = require("cors");
+const multer  = require("multer");
+const path    = require("path");
+const fs      = require("fs");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
+// ── Servir archivos estáticos del proyecto ──────────────────
+// Esto permite que index.html y admin.html accedan a /img/productos/
+app.use(express.static(path.join(__dirname, "..")));
+
+// ── Carpeta de imágenes ─────────────────────────────────────
+const IMG_DIR = path.join(__dirname, "..", "img", "productos");
+if (!fs.existsSync(IMG_DIR)) fs.mkdirSync(IMG_DIR, { recursive: true });
+
+// ── Multer: guarda la imagen con nombre único ───────────────
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, IMG_DIR),
+  filename:    (req, file, cb) => {
+    const ext  = path.extname(file.originalname).toLowerCase();
+    const name = "prod_" + Date.now() + ext;
+    cb(null, name);
+  }
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 8 * 1024 * 1024 }, // 8 MB máx
+  fileFilter: (req, file, cb) => {
+    const ok = /jpeg|jpg|png|webp|gif/.test(file.mimetype);
+    cb(ok ? null : new Error("Solo imágenes"), ok);
+  }
+});
+
+// ── POST /upload_image ──────────────────────────────────────
+app.post("/upload_image", upload.single("image"), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No se recibió imagen" });
+  // Devuelve la URL relativa lista para usar en el <img>
+  const url = "/img/productos/" + req.file.filename;
+  res.json({ url });
+});
+
+// ── DELETE /delete_image ────────────────────────────────────
+app.delete("/delete_image", (req, res) => {
+  const { filename } = req.body;
+  if (!filename) return res.status(400).json({ error: "Falta filename" });
+  const filepath = path.join(IMG_DIR, path.basename(filename));
+  try {
+    if (fs.existsSync(filepath)) fs.unlinkSync(filepath);
+    res.json({ ok: true });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// ── MERCADO PAGO ────────────────────────────────────────────
 const ACCESS_TOKEN = "TEST-1834231526376846-051416-2fb90dc3ee9385e437b958522e976003-1218899344";
 
 app.post("/create_preference", async (req, res) => {
@@ -13,13 +64,12 @@ app.post("/create_preference", async (req, res) => {
 
     console.log("Items recibidos:", JSON.stringify(items, null, 2));
 
-    // Validar que haya items con precio válido
     if (!items || items.length === 0) {
       return res.status(400).json({ error: "No hay items en el carrito" });
     }
 
     const mappedItems = items.map(item => {
-      const price = Math.round(Number(item.price)); // entero obligatorio para ARS
+      const price = Math.round(Number(item.price));
       if (!price || price <= 0) throw new Error(`Precio inválido en item: ${item.name}`);
       return {
         id:          String(item.id || "prod"),
@@ -37,11 +87,11 @@ app.post("/create_preference", async (req, res) => {
         name:  payer?.name  || "Cliente",
         email: payer?.email || "cliente@vorte.com",
       },
-  back_urls: {
-  success: "http://127.0.0.1:5500/index.html?pago=aprobado",
-  failure: "http://127.0.0.1:5500/index.html?pago=rechazado",
-  pending: "http://127.0.0.1:5500/index.html?pago=pendiente",
-},
+      back_urls: {
+        success: "http://127.0.0.1:5500/index.html?pago=aprobado",
+        failure: "http://127.0.0.1:5500/index.html?pago=rechazado",
+        pending: "http://127.0.0.1:5500/index.html?pago=pendiente",
+      },
       statement_descriptor: "VORTE",
       external_reference:   "orden_" + Date.now(),
     };
@@ -78,4 +128,5 @@ app.post("/create_preference", async (req, res) => {
 
 app.listen(3000, () => {
   console.log("✅ Servidor VORTE corriendo en http://localhost:3000");
+  console.log("📁 Imágenes en: " + IMG_DIR);
 });
